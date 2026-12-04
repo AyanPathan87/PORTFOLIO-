@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenBMC Environment Monitor</title>
+<style>
+:root{--bg:#e6eaf0;--hi:#fff;--lo:#bcc3d0;--ink:#3a4150;--mute:#8a93a3;--acc:#4f7cff;--ok:#2fb67c;--warn:#e8963a}
+@media(prefers-color-scheme:dark){:root{--bg:#262b36;--hi:#313846;--lo:#1b1f27;--ink:#e3e7ef;--mute:#8791a3;--acc:#7da0ff;--ok:#3ecf8e;--warn:#f0a851}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center;padding:28px 16px 40px}
+main{width:100%;max-width:640px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+h1{margin:0;font-size:1.05rem;font-weight:600;letter-spacing:.02em}
+.pill{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--bg);box-shadow:5px 5px 10px var(--lo),-5px -5px 10px var(--hi);font-size:.78rem;color:var(--mute);white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mute)}
+.live .dot{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.demo .dot{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+.seg{display:flex;gap:12px;margin-bottom:22px}
+.seg button{flex:1;border:0;cursor:pointer;padding:11px 8px;border-radius:16px;background:var(--bg);color:var(--mute);font:inherit;font-size:.8rem;box-shadow:5px 5px 10px var(--lo),-5px -5px 10px var(--hi)}
+.seg button.on{color:var(--acc);box-shadow:inset 4px 4px 8px var(--lo),inset -4px -4px 8px var(--hi)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:22px}
+.card{background:var(--bg);border-radius:24px;padding:20px 18px;box-shadow:9px 9px 18px var(--lo),-9px -9px 18px var(--hi)}
+.label{font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+.val{margin-top:12px;font-size:2rem;font-weight:300;font-variant-numeric:tabular-nums}
+.unit{font-size:.85rem;color:var(--acc);margin-left:4px;font-weight:500}
+.src{margin-top:6px;font-size:.72rem;color:var(--mute);display:flex;justify-content:space-between;gap:6px}
+.b{font-weight:600}.b.ok{color:var(--ok)}.b.warn{color:var(--warn)}
+.wide{margin-bottom:22px}
+h2{margin:0 0 12px;font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);font-weight:500}
+svg{width:100%;height:84px;display:block}
+.ins{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:.88rem}
+.ins span:nth-child(odd){color:var(--mute)}
+.note{margin-top:12px;font-size:.72rem;color:var(--mute);line-height:1.5}
+.tw{max-height:330px;overflow:auto;border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:.82rem;font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--bg);text-align:right;padding:8px 6px;color:var(--mute);font-weight:500;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase}
+td{text-align:right;padding:8px 6px;border-top:1px solid color-mix(in srgb,var(--lo) 55%,transparent)}
+th:first-child,td:first-child{text-align:left}
+footer{text-align:center;font-size:.74rem;color:var(--mute);margin-top:6px}
+@media(max-width:430px){.grid{gap:14px}.val{font-size:1.6rem}.card{padding:16px 14px;border-radius:20px}td,th{padding:7px 3px;font-size:.74rem}}
+</style></head><body><main>
+<header><h1>OpenBMC Environment</h1><div class="pill" id="pill"><span class="dot"></span><span id="st">connecting</span></div></header>
+
+<div class="seg" id="seg">
+ <button data-p="room" class="on">Room</button>
+ <button data-p="fridge">Vaccine fridge 2&ndash;8&nbsp;&deg;C</button>
+</div>
+
+<section class="grid">
+ <div class="card"><div class="label">Temperature</div><div class="val"><span id="t">&ndash;</span><span class="unit">&deg;C</span></div><div class="src"><span>BME280</span><span class="b" id="tb"></span></div></div>
+ <div class="card"><div class="label">Humidity</div><div class="val"><span id="h">&ndash;</span><span class="unit">%</span></div><div class="src"><span>BME280</span><span class="b" id="hb"></span></div></div>
+ <div class="card"><div class="label">Pressure</div><div class="val"><span id="p">&ndash;</span><span class="unit">hPa</span></div><div class="src"><span>BME280</span></div></div>
+ <div class="card"><div class="label">Temperature</div><div class="val"><span id="m">&ndash;</span><span class="unit">&deg;C</span></div><div class="src"><span>TMP75</span><span class="b" id="mb"></span></div></div>
+</section>
+
+<section class="card wide"><h2>Temperature, last <span id="n1">0</span> readings</h2><svg id="spark" viewBox="0 0 300 84" preserveAspectRatio="none"></svg></section>
+
+<section class="card wide"><h2>Trend model</h2><div class="ins" id="ins"></div>
+ <div class="note">Linear regression gives the trend and the 5-minute estimate. A z-score checks whether the newest reading breaks from the earlier ones. It is a simple statistical model, not a medical device.</div></section>
+
+<section class="card wide"><h2>Last <span id="n2">0</span> readings</h2>
+ <div class="tw"><table><thead><tr><th>Time</th><th>Temp</th><th>Hum</th><th>hPa</th><th>TMP75</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+
+<footer id="ts">Waiting for the first reading</footer>
+</main>
+<script>
+const PROFILES={room:{t:[18,28],h:[30,70]},fridge:{t:[2,8],h:null}};
+let profile='room',demo=false,demoData=null,timer=null,everLive=false;
+try{profile=localStorage.getItem('profile')||'room'}catch(e){}
+if(!PROFILES[profile])profile='room';
+const $=id=>document.getElementById(id);
+const fmt=(v,d)=>v==null?'n/a':v.toFixed(d);
+
+/* ---- same model as trend_model.h, used only for the demo data ---- */
+function analyse(x,y,minStd){
+ const n=y.length;if(n<3)return null;
+ const mx=x.reduce((a,b)=>a+b)/n,my=y.reduce((a,b)=>a+b)/n;
+ let sxx=0,sxy=0;for(let i=0;i<n;i++){sxx+=(x[i]-mx)**2;sxy+=(x[i]-mx)*(y[i]-my)}
+ if(sxx<1e-9)return null;
+ const s=sxy/sxx,c=my-s*mx,r={slope_per_min:s,predicted_5min:c+s*(x[n-1]+5),zscore:0,anomaly:false};
+ if(n>=8){const p=y.slice(0,n-1),m=p.reduce((a,b)=>a+b)/p.length;
+  let sd=Math.sqrt(p.reduce((a,b)=>a+(b-m)**2,0)/p.length);if(sd<minStd)sd=minStd;
+  r.zscore=(y[n-1]-m)/sd;r.anomaly=Math.abs(r.zscore)>3}
+ return r;
+}
+let rec=null,recTried=false,recIdx=8;
+async function loadRecorded(){recTried=true;try{const r=await fetch('recorded.json');const d=await r.json();
+ rec=d.readings.map(s=>({...s,mono:Date.parse(s.t.replace(' ','T'))/60000}))}catch(e){rec=null}}
+function demoStep(){
+ if(rec){recIdx=recIdx>=rec.length?8:recIdx+1;return}
+ const now=new Date();
+ if(!demoData){demoData={t:27,h:46,p:1008,list:[],mono:0};
+  for(let i=19;i>=0;i--)push(new Date(now-i*5000))}
+ else push(now);
+}
+function push(d){
+ const g=demoData;g.t+= (Math.random()-.5)*.25;g.h+=(Math.random()-.5)*.8;g.p+=(Math.random()-.5)*.2;
+ const pad=n=>String(n).padStart(2,'0');
+ g.list.push({t:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`,
+  temp:g.t,hum:g.h,press:g.p,tmp:g.t-.2,mono:d.getTime()/60000});
+ if(g.list.length>20)g.list.shift();
+}
+function demoPayload(){
+ const L=rec?rec.slice(0,recIdx):demoData.list,x=L.map(s=>s.mono);
+ return{readings:L,model:{temperature:analyse(x,L.map(s=>s.temp),.1),humidity:analyse(x,L.map(s=>s.hum),.5)}};
+}
+
+/* ---- drawing ---- */
+function badge(el,v,range){
+ if(v==null||!range){el.textContent='';el.className='b';return}
+ const ok=v>=range[0]&&v<=range[1];
+ el.textContent=ok?'in range':'out of range';el.className='b '+(ok?'ok':'warn');
+}
+function spark(vals){
+ const s=$('spark');if(vals.length<2){s.innerHTML='';return}
+ let lo=Math.min(...vals),hi=Math.max(...vals);if(hi-lo<.4){const m=(hi+lo)/2;lo=m-.2;hi=m+.2}
+ const pts=vals.map((v,i)=>[6+i*(288/(vals.length-1)),78-(v-lo)/(hi-lo)*70]);
+ const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+ const last=pts[pts.length-1];
+ s.innerHTML=`<path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle cx="${last[0]}" cy="${last[1]}" r="4" fill="var(--acc)"/>`;
+}
+function trendWord(s,unit,flat){return Math.abs(s)<flat?'steady':(s>0?'rising ':'falling ')+Math.abs(s).toFixed(2)+' '+unit+'/min'}
+function insight(label,m,unit,flat,d){
+ if(!m)return`<span>${label}</span><span>collecting data</span>`;
+ const an=m.anomaly?`<span class="b warn">unusual change (z = ${m.zscore.toFixed(1)})</span>`:`<span class="b ok">normal (z = ${m.zscore.toFixed(1)})</span>`;
+ return`<span>${label} trend</span><span>${trendWord(m.slope_per_min,unit,flat)}</span>`+
+ `<span>${label} in 5 min</span><span>about ${m.predicted_5min.toFixed(d)} ${unit}</span>`+
+ `<span>${label} check</span>${an}`;
+}
+function render(data){
+ const L=data.readings;if(!L.length)return;
+ const c=L[L.length-1],P=PROFILES[profile];
+ $('t').textContent=fmt(c.temp,1);$('h').textContent=fmt(c.hum,1);
+ $('p').textContent=fmt(c.press,1);$('m').textContent=fmt(c.tmp,1);
+ badge($('tb'),c.temp,P.t);badge($('hb'),c.hum,P.h);badge($('mb'),c.tmp,P.t);
+ spark(L.map(s=>s.temp));
+ $('n1').textContent=$('n2').textContent=L.length;
+ $('ins').innerHTML=insight('Temperature',data.model.temperature,'°C',.02,1)+insight('Humidity',data.model.humidity,'%',.1,1);
+ $('rows').innerHTML=L.slice().reverse().map(s=>`<tr><td>${s.t.slice(11)}</td><td>${fmt(s.temp,2)}</td><td>${fmt(s.hum,1)}</td><td>${fmt(s.press,1)}</td><td>${fmt(s.tmp,2)}</td></tr>`).join('');
+ $('ts').textContent=(demo?(rec?'Recorded from the Pi on 4 Dec 2026, not live. ':'Demo data, not a live sensor. '):'')+'Last reading '+c.t;
+}
+function setState(txt,cls){$('st').textContent=txt;$('pill').className='pill '+cls}
+let last=null;
+async function tick(){
+ try{
+  let data;
+  if(demo){if(!recTried)await loadRecorded();demoStep();data=demoPayload();setState(rec?'recorded':'demo','demo')}
+  else{
+   const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),3000);
+   const r=await fetch('/api/history',{signal:ctl.signal});clearTimeout(to);
+   data=await r.json();
+   if(!data.readings||!data.readings.length){setState('waiting','');return}
+   setState('live','live');everLive=true;
+  }
+  last=data;render(data);
+ }catch(e){
+  // Demo data only when this page has never reached a daemon (GitHub Pages, a local file).
+  // If a live daemon stops, say so and keep the last real reading.
+  if(!demo&&!everLive){demo=true;tick();return}
+  setState('offline','');
+  if(last&&!demo)$('ts').textContent='Connection lost. Last real reading '+last.readings[last.readings.length-1].t;
+ }
+}
+document.querySelectorAll('#seg button').forEach(b=>{
+ b.classList.toggle('on',b.dataset.p===profile);
+ b.onclick=()=>{profile=b.dataset.p;try{localStorage.setItem('profile',profile)}catch(e){}
+  document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));if(last)render(last)};
+});
+if(/[?&]demo/.test(location.search))demo=true;
+tick();timer=setInterval(tick,demo?3000:2000);
+</script></body></html>

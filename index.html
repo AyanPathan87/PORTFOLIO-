@@ -832,7 +832,24 @@ footer{
         </div>
       </div>
     </div>
-
+    <div class="proj-card reveal">
+      <div class="proj-side">
+        <div><div class="num">PROJECT / 06</div><div class="ptitle">OpenBMC Environmental Monitor</div></div>
+        <div class="ptype">Embedded Linux · Firmware</div>
+      </div>
+      <div class="proj-body">
+        <p class="desc">A custom OpenBMC firmware image, built with Yocto for a Raspberry Pi 4B, that reads a BME280 and a TMP75 sensor over I2C. A C++ daemon starts at boot and reports temperature, humidity and pressure every few seconds, with a small web page showing the last 20 readings and a simple trend check. <a href="openbmc-monitor/">View the demo page</a> (recorded readings from the Pi).</p>
+        <div class="outcomes">
+          <div class="outcome"><span class="idx">1</span> Built a Phosphor OpenBMC image with Yocto that boots on a Raspberry Pi 4B</div>
+          <div class="outcome"><span class="idx">2</span> Wrote a C++ I2C daemon for the BME280 and TMP75, run as a systemd service at boot</div>
+          <div class="outcome"><span class="idx">3</span> Added a web page with the last 20 readings and a regression and z-score trend check</div>
+        </div>
+        <div class="pill-row">
+          <span class="pill">OpenBMC</span><span class="pill">Yocto</span><span class="pill">C++</span><span class="pill">I2C</span><span class="pill">BME280 &amp; TMP75</span><span class="pill">systemd</span>
+        </div>
+      </div>
+    </div>
+    
   </div>
 </section>
 

@@ -362,6 +362,8 @@ section{position:relative; z-index:2; padding:110px 0 90px;}
 .cert-card:hover{transform:rotate(0deg) !important; box-shadow:0 24px 50px -28px rgba(0,0,0,0.6);}
 .cert-imgwrap{overflow:hidden; aspect-ratio:4/3; background:#0d1424;}
 .cert-imgwrap img{width:100%; height:100%; object-fit:cover; transition:transform 1.2s ease;}
+.cert-imgwrap.fit{background:#fff;}
+.cert-imgwrap.fit img{object-fit:contain; object-position:bottom;}
 .cert-card:hover .cert-imgwrap img{transform:scale(1.06);}
 .cert-info{padding:18px 20px; transition:background 0.3s;}
 .cert-card:hover .cert-info{background:rgba(232,150,90,0.05);}
@@ -534,7 +536,7 @@ footer{
       <div class="about-text">
         <p class="reveal"><span class="hl">I'm a third-year Electronics &amp; Telecommunication Engineering student</span> at Government College of Engineering, Nagpur, currently holding an 8.09 CGPA across two semesters. My focus is embedded systems and IoT — microcontroller programming with Arduino, ESP8266 and ESP32, basic circuit and PCB design, and the wireless protocols that tie smart devices together.</p>
         <p class="reveal">Outside the lab, I lead the <span class="hl">College E-Yantra Robotics Club</span> as President, where I design workshops, procure hardware kits, and get first-year students soldering and coding within their first semester. I've organized a 3-day RC Modelling workshop for 75+ students across colleges, a 7-day IoT program, and multiple Arduino sessions — because the fastest way I learn something is by teaching it next.</p>
-        <p class="reveal">I also compete: my team fielded an upgraded bot for the Cozmoclench challenge at Techfest IIT Bombay's Nagpur zonal, placed 2nd at the Avishkar 4.0 inter-college project competition, and got selected at college level for Smart India Hackathon 2025. Tools like TinkerCAD, Proteus, Canva and a working knowledge of C/C++, Python and MATLAB round out the toolkit.</p>
+        <p class="reveal">I also compete: my team won <span class="hl">1st place in Meshmerize and 2nd in RoboReach</span> at the 2026 Nagpur zonals of Techfest IIT Bombay, fielded an upgraded bot for the Cozmoclench challenge at Techfest's 2025 Nagpur zonal, placed 2nd at the Avishkar 4.0 inter-college project competition, and got selected at college level for Smart India Hackathon 2025. Tools like TinkerCAD, Proteus, Canva and a working knowledge of C/C++, Python and MATLAB round out the toolkit.</p>
         <div class="mv-row">
           <div class="mv-card"><span class="tag">// MISSION</span><p>Turn every circuit I touch into something that actually helps someone — one working prototype at a time.</p></div>
           <div class="mv-card"><span class="tag">// VISION</span><p>Become an embedded systems engineer who builds the quiet infrastructure behind everyday smart devices — and keep teaching the next batch how to do it too.</p></div>
@@ -557,7 +559,7 @@ footer{
   <div class="wrap">
     <div class="eyebrow">02 · experience</div>
     <h2 class="section-title reveal">Where I've Led &amp; Built</h2>
-    <p class="section-sub reveal">Five roles, one thread: organize the workshop, ship the hardware, keep people moving.</p>
+    <p class="section-sub reveal">Six roles, one thread: organize the workshop, ship the hardware, keep people moving.</p>
 
     <div class="exp-card reveal">
       <div class="exp-side">
@@ -744,7 +746,7 @@ footer{
   <div class="wrap">
     <div class="eyebrow">04 · projects</div>
     <h2 class="section-title reveal">Things I've Built</h2>
-    <p class="section-sub reveal">Three projects spanning IoT, voice control, and flight — each one hardware-first.</p>
+    <p class="section-sub reveal">Six projects spanning IoT, voice control, and flight — each one hardware-first.</p>
 
     <div class="proj-card reveal">
       <div class="proj-side">
@@ -800,7 +802,7 @@ footer{
     
     <div class="proj-card reveal">
       <div class="proj-side">
-        <div><div class="num">PROJECT / 02</div><div class="ptitle">Voice-Controlled Assistant</div></div>
+        <div><div class="num">PROJECT / 04</div><div class="ptitle">Voice-Controlled Assistant</div></div>
         <div class="ptype">Embedded · AI</div>
       </div>
       <div class="proj-body">
@@ -818,7 +820,7 @@ footer{
 
     <div class="proj-card reveal">
       <div class="proj-side">
-        <div><div class="num">PROJECT / 03</div><div class="ptitle">RC Plane with Autopilot</div></div>
+        <div><div class="num">PROJECT / 05</div><div class="ptitle">RC Plane with Autopilot</div></div>
         <div class="ptype">RC Modelling · Control</div>
       </div>
       <div class="proj-body">
@@ -905,8 +907,44 @@ footer{
   <div class="wrap">
     <div class="eyebrow">06 · certifications</div>
     <h2 class="section-title reveal">Certifications</h2>
-    <p class="section-sub reveal">Workshops and competitions I showed up for, on paper.</p>
+    <p class="section-sub reveal">Courses, workshops and competitions I showed up for, on paper.</p>
     <div class="cert-grid">
+
+      <div class="cert-card" style="--rot:1.2deg">
+        <div class="cert-imgwrap fit"><img src="assets/certs/nptel-java.jpg" alt="NPTEL Programming in Java certificate"></div>
+        <div class="cert-info">
+          <span class="badge2">ELITE · 96%</span>
+          <h4>Programming in Java — NPTEL</h4>
+          <div class="prov">IIT Kharagpur · 12-week course · Jul–Oct 2026</div>
+        </div>
+      </div>
+
+      <div class="cert-card" style="--rot:-1deg">
+        <div class="cert-imgwrap fit"><img src="assets/certs/nptel-dbms.jpg" alt="NPTEL Data Base Management System certificate"></div>
+        <div class="cert-info">
+          <span class="badge2">ELITE</span>
+          <h4>Data Base Management System — NPTEL</h4>
+          <div class="prov">IIT Kharagpur · 8-week course · Jul–Sep 2026</div>
+        </div>
+      </div>
+
+      <div class="cert-card" style="--rot:0.8deg">
+        <div class="cert-imgwrap"><img src="assets/certs/honeywell-ai.jpg" alt="Honeywell Future Skills Edge certificate"></div>
+        <div class="cert-info">
+          <span class="badge2">80 HOURS</span>
+          <h4>Honeywell Future Skills Edge Program — Artificial Intelligence</h4>
+          <div class="prov">Honeywell, with BharatCares · Feb–Mar 2026</div>
+        </div>
+      </div>
+
+      <div class="cert-card" style="--rot:-1.4deg">
+        <div class="cert-imgwrap"><img src="assets/certs/ibase-aiml.jpg" alt="iBase Electrosoft AI and ML certificate"></div>
+        <div class="cert-info">
+          <span class="badge2">10-DAY INTERNSHIP</span>
+          <h4>Trainee Developer — AI &amp; Machine Learning</h4>
+          <div class="prov">iBase Electrosoft LLP · 10 hours · Jun–Jul 2026</div>
+        </div>
+      </div>
 
       <div class="cert-card" style="--rot:-1.5deg">
         <div class="cert-imgwrap"><img src="assets/certs/ivishkar.jpg" alt="avishkar 4.0 certificate"></div>
@@ -967,12 +1005,32 @@ footer{
 
     <div class="stat-row">
       <div class="stat"><div class="num" data-count="3">0</div><div class="lbl">+ YEARS EXPERIENCE</div></div>
-      <div class="stat"><div class="num" data-count="5">0</div><div class="lbl">+ CERTIFICATIONS</div></div>
+      <div class="stat"><div class="num" data-count="9">0</div><div class="lbl">+ CERTIFICATIONS</div></div>
       <div class="stat"><div class="num" data-count="5">0</div><div class="lbl">+PROJECTS</div></div>
-      <div class="stat"><div class="num" data-count="2">0</div><div class="lbl">AWARDS</div></div>
+      <div class="stat"><div class="num" data-count="4">0</div><div class="lbl">AWARDS</div></div>
     </div>
 
     <div class="ach-grid">
+      <div class="ach-card">
+        <div class="ach-imgwrap"><img src="assets/achievements/meshmerize-2026.jpg" alt="Line maze-solving robot, side view"></div>
+        <div class="ach-body">
+          <div class="ach-tags"><span class="ach-tag">Robotics</span><span class="ach-tag year">2026</span></div>
+          <h4>1st Place — Meshmerize, Techfest IIT Bombay</h4>
+          <div class="inst2">Nagpur Zonal Round · Oct 2026</div>
+          <p>Won the zonal round with Team Horizon, a four-member team, with our line maze-solving robot.</p>
+        </div>
+      </div>
+
+      <div class="ach-card">
+        <div class="ach-imgwrap"><img src="assets/achievements/roboreach-2026.jpg" alt="RoboReach bot carrying a block on the arena"></div>
+        <div class="ach-body">
+          <div class="ach-tags"><span class="ach-tag">Robotics</span><span class="ach-tag year">2026</span></div>
+          <h4>2nd Place — RoboReach, Techfest IIT Bombay</h4>
+          <div class="inst2">Nagpur Zonal Round · Oct 2026</div>
+          <p>Placed 2nd with Team Horizon, a four-member team, with a wireless bot fitted with a robotic arm.</p>
+        </div>
+      </div>
+
       <div class="ach-card">
         <div class="ach-imgwrap"><img src="assets/achievements/ivishkar-full.jpg" alt="avishkar award ceremony"></div>
         <div class="ach-body">
